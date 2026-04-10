@@ -1,166 +1,96 @@
 # Lumina OS - Healthcare SaaS Platform PRD
 
 ## Original Problem Statement
-Build a telemedicine-focused HRMS platform for hospitals and clinics. The system should combine staff management, patient management, telemedicine consultations, operational workflows, billing, and document management into one unified platform.
-
-## User Choices
-- **Authentication**: JWT-based custom auth with email/password + OTP verification
-- **Telemedicine**: Mock video consultation UI (Agora integration deferred)
-- **File Storage**: Built-in Emergent Object Storage
-- **Demo Data**: Seeded for testing
-
-## Architecture
-
-### Backend (FastAPI + MongoDB)
-- **server.py**: Main API with all endpoints
-- **Authentication**: JWT tokens + OTP verification + password reset
-- **Database**: MongoDB with motor async driver
-- **Storage**: Emergent Object Storage integration
-
-### Frontend (React + Tailwind CSS)
-- **Routing**: react-router-dom
-- **State**: React Context (AuthContext)
-- **UI Components**: Shadcn/UI
-- **Charts**: Recharts
-
-## User Personas
-
-### 1. Doctor
-- View assigned patients
-- Access full medical records
-- Conduct telemedicine consultations
-- Manage appointments
-- Write prescriptions
-- Request lab tests
-- Set availability
-
-### 2. Nurse
-- Record patient vitals
-- Update patient records
-- Manage patient flow
-- Prepare patients for consultations
-- Coordinate care activities
-- Enter lab results
-
-### 3. Administrator
-- Manage users and roles
-- Oversee billing and documents
-- View analytics and reports
-- Configure system settings
-- Manage hospitals/facilities
+Build a production-ready Nurse and Doctor Dashboard system for a hospital management platform focusing on patient intake, nurse-led patient preparation, doctor queue-based consultation, live video consultation (mocked for now), patient folder management, consultation documentation, and medical file storage.
 
 ## Core Requirements
-
-### Marketing Website
-- [x] Landing page with hero, features, testimonials
-- [x] Product page with module details
-- [x] About page with mission and team
-- [x] Contact page with form
-- [x] Insights/Blog page with search and categories
-
-### Authentication
-- [x] Email/password registration
-- [x] OTP verification
-- [x] Login with role detection
-- [x] Password reset flow
-- [x] Onboarding experience
-- [x] Brute force protection
-
-### Doctor Dashboard
-- [x] Overview with stats
-- [x] Patient list and details
-- [x] Appointment management
-- [x] Telemedicine (mock video UI)
-- [x] Prescriptions
-- [x] Lab test requests
-- [x] Availability settings
-
-### Nurse Dashboard
-- [x] Overview with stats
-- [x] Patient list
-- [x] Vitals recording
-- [x] Patient flow management
-- [x] Appointment view
-- [x] Lab results entry
-
-### Admin Dashboard
-- [x] Overview with analytics
-- [x] User management
-- [x] Patient records
-- [x] Appointment overview
-- [x] Billing and invoicing
-- [x] Document management
-- [x] Analytics with charts
-- [x] Settings
-
-## What's Been Implemented
-
-### Date: April 10, 2026
-
-**Backend API Endpoints:**
-- Authentication (register, verify-otp, login, logout, forgot-password, reset-password)
-- Users CRUD
-- Patients CRUD
-- Appointments CRUD
-- Prescriptions CRUD
-- Lab Tests CRUD
-- Vitals CRUD
-- Billing CRUD
-- Documents & Folders
-- Blog Posts CRUD
-- Contact form
-- Analytics dashboard
-
-**Frontend Pages:**
-- Marketing: Landing, Product, About, Contact, Insights, Blog Post
-- Auth: Login, Register, OTP Verify, Forgot Password, Reset Password, Onboarding
-- Dashboards: Doctor, Nurse, Admin (each with multiple subpages)
-
-**Features:**
+- Queue-based system (NOT calendar-based)
+- Nurse Dashboard: Patient Intake, Vitals, File Uploads, Doctor Assignment
+- Doctor Dashboard: Patient Queue, Consultation Workspace, Video Room (mocked)
+- Structured consultation forms (Symptoms, Notes, Findings, Diagnosis, Treatment Plan, Prescription, Summary)
 - Role-based access control
-- JWT authentication with cookies
-- OTP email verification (console logging for testing)
-- Demo data seeding
-- Responsive design
-- Modern UI with animations
+- Medical file storage via Emergent Object Storage
+
+## Tech Stack
+- Frontend: React, Tailwind CSS, Shadcn UI, Framer Motion
+- Backend: FastAPI, Python
+- Database: MongoDB
+- Auth: Custom JWT with OTP verification
+- Storage: Emergent Object Storage (pending)
+- Fonts: Manrope (headings), IBM Plex Sans (body)
+- Theme: Organic & Earthy (teal-700 primary)
+
+## Architecture
+```
+/app/
+├── backend/
+│   ├── server.py (FastAPI, all models + routes)
+│   └── tests/test_phase2_queue_consultations.py
+├── frontend/src/
+│   ├── pages/dashboard/
+│   │   ├── NurseDashboard.js (router)
+│   │   ├── DoctorDashboard.js (router)
+│   │   ├── nurse/ (NurseOverview, PatientIntake, PatientFolders, PatientFolderView, QueueBoard)
+│   │   └── doctor/ (DoctorOverview, PatientQueue, ConsultationWorkspace, ConsultationRecords, PatientFolderView, VideoConsultation)
+│   ├── layouts/DashboardLayout.js
+│   └── contexts/AuthContext.js
+└── memory/PRD.md
+```
+
+## What's Implemented
+
+### Phase 1 (Completed)
+- JWT Authentication (login, register, OTP verify, password reset)
+- Marketing pages (Landing, Product, About, Contact, Insights/Blog)
+- Admin Dashboard (user management, patient management, analytics)
+- MongoDB integration with proper _id handling
+
+### Phase 2 (Completed - April 10, 2026)
+- **Queue Management System**: Full CRUD for queue entries with status transitions (intake → assigned → in_consultation → completed)
+- **Nurse Dashboard**:
+  - Overview with queue stats (intake, assigned, in consultation, completed today)
+  - Patient Intake (2-step form: patient selection + vitals/history recording)
+  - Patient Folders (browse patients, view folder with tabs)
+  - Queue Board (4-column kanban: Intake, Assigned, In Consultation, Completed)
+  - Doctor Assignment dialog
+- **Doctor Dashboard**:
+  - Overview with stats (my queue, in consultation, completed today)
+  - Patient Queue (assigned patients with vitals, allergies, medications)
+  - Consultation Workspace (7-tab structured form: Symptoms, Clinical Notes, Findings, Diagnosis, Treatment Plan, Prescription, Summary)
+  - Prescription Management (add/remove medications with dosage details)
+  - Consultation Records (history with status badges)
+  - Video Consultation (MOCKED UI with controls)
+  - Patient Folder Viewer
+- **Role-Based Access Control**:
+  - Nurses cannot modify consultations (403)
+  - Nurses cannot set in_consultation/completed status
+  - Doctors only see their assigned queue entries
+- **Backend API Endpoints**:
+  - POST/GET/PUT/DELETE /api/queue
+  - GET /api/queue/stats
+  - POST/GET/PUT /api/consultations
+  - GET /api/patients/{id}/folder (aggregated data)
+- **Seed Data**: 3 queue entries + 1 completed consultation
 
 ## Prioritized Backlog
 
-### P0 (Critical) - DONE
-- [x] Basic authentication flow
-- [x] Role-based dashboards
-- [x] Patient management
-- [x] Appointment system
+### P1 - Next Up
+- File Uploads via Emergent Object Storage (wound images, PDFs, reports into patient folder)
+- Enhanced RBAC (backend middleware for more granular permissions)
 
-### P1 (High Priority) - PARTIALLY DONE
-- [x] Telemedicine mock UI
-- [ ] Real Agora video integration (requires credentials)
-- [x] Billing system
-- [x] Document upload
+### P2 - Future
+- Real video integration (Agora/WebRTC)
+- Email/SMS notifications
+- PDF consultation report generation
+- Real-time WebSocket updates for queue changes
+- Advanced patient search and filters
 
-### P2 (Medium Priority) - FUTURE
-- [ ] Email notifications (SendGrid/Resend)
-- [ ] SMS reminders (Twilio)
-- [ ] Real-time updates (WebSocket)
-- [ ] Advanced analytics
-- [ ] Report generation (PDF)
+## Test Results
+- Phase 1: 12/12 backend tests passed
+- Phase 2: 22/22 backend tests passed, all frontend flows passed
+- Test reports: /app/test_reports/iteration_1.json, /app/test_reports/iteration_2.json
 
-### P3 (Nice to Have) - FUTURE
-- [ ] Mobile app (React Native)
-- [ ] AI-powered diagnostics assistance
-- [ ] Integration with external EHR systems
-- [ ] Multi-facility support
-- [ ] Audit logging
-
-## Next Tasks
-1. Integrate Agora for real video consultations (when credentials available)
-2. Add email notifications for appointments and OTP
-3. Implement SMS reminders
-4. Add report generation (PDF invoices, prescriptions)
-5. Implement real-time updates for patient flow
-6. Add advanced analytics and reporting
-
-## Test Credentials
-- **Admin**: admin@lumina.com / Admin@123
-- **Doctor**: doctor@lumina.com / Doctor@123
-- **Nurse**: nurse@lumina.com / Nurse@123
+## Demo Accounts
+- Admin: admin@lumina.com / Admin@123
+- Doctor: doctor@lumina.com / Doctor@123
+- Nurse: nurse@lumina.com / Nurse@123
