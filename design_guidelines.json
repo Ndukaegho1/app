@@ -1,0 +1,123 @@
+{
+  "project_name": "Lumina OS",
+  "domain": "Healthcare SaaS & HRMS",
+  "theme": "light",
+  "archetype": "1 (Organic & Earthy)",
+  "emotional_tone": "Trustworthy, Calm, Precise, Professional, Grounded",
+  "design_rules": {
+    "colors": {
+      "primary": "#2D5A4C",
+      "primary_hover": "#22453A",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#E8F0ED",
+      "secondary_foreground": "#1A211E",
+      "accent": "#D48C70",
+      "accent_foreground": "#FFFFFF",
+      "background": "#FAFAF8",
+      "surface": "#FFFFFF",
+      "surface_hover": "#F4F7F6",
+      "border": "#E5E5E0",
+      "text_main": "#1A211E",
+      "text_muted": "#687671",
+      "status": {
+        "success": "#3A7D64",
+        "warning": "#D48C70",
+        "danger": "#B84A4A",
+        "info": "#4A7A8C"
+      }
+    },
+    "typography": {
+      "fonts": {
+        "heading": "Cabinet Grotesk, sans-serif",
+        "body": "Manrope, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "rules": {
+        "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-medium text-[#1A211E]",
+        "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-medium text-[#1A211E]",
+        "h3": "text-xl sm:text-2xl tracking-tight font-medium text-[#1A211E]",
+        "body_large": "text-lg leading-relaxed text-[#687671]",
+        "body": "text-base leading-relaxed text-[#687671]",
+        "small_label": "text-xs tracking-[0.2em] uppercase font-bold text-[#687671]"
+      }
+    },
+    "spacing_and_layout": {
+      "generous_padding": "Use p-8 or p-12 for major section containers, not standard p-4.",
+      "card_padding": "p-6 or p-8 inside cards with borders to prevent text collision.",
+      "bento_grid": "For Marketing: Use asymmetric grid-cols-1 md:grid-cols-12 with gap-8. Mix col-span-4, col-span-8, and row-span-2 items.",
+      "dashboard_grid": "For Dashboards: Use dense grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6. Stretch items using h-full.",
+      "border_radius": "rounded-2xl for major cards/sections, rounded-xl for buttons and small inputs."
+    },
+    "surfaces_and_effects": {
+      "marketing_header": "Use Glassmorphism: backdrop-blur-xl bg-[#FAFAF8]/80 with border-b border-[#E5E5E0]/50.",
+      "dashboard_cards": "Use Tactile Neumorphism: bg-white with shadow-[0_4px_24px_rgba(26,33,30,0.04)] and a sharp 1px border-[#E5E5E0].",
+      "buttons": "Primary: Solid #2D5A4C with hover:-translate-y-0.5 transition-transform duration-200. Secondary: bg-[#E8F0ED] text-[#2D5A4C] hover:bg-[#DCE7E2].",
+      "overlays": "Hero image overlays max bg-black/40. No heavy blankets."
+    },
+    "animation": {
+      "hover": "transition-all duration-300 ease-out",
+      "page_transition": "framer-motion initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}",
+      "stagger_children": "framer-motion list animations with staggerChildren: 0.1"
+    }
+  },
+  "component_instructions": {
+    "marketing_pages": {
+      "approach": "Build custom HTML/Tailwind structures. Do not rely heavily on Shadcn Card components for creative layouts.",
+      "hero_section": "Asymmetric split layout. Large Cabinet Grotesk typography. Clear CTA. Image on the right with organic rounded corners.",
+      "marquee": "Use react-fast-marquee for an 'Editorial Ribbon' of trusted hospital logos (using text/icons). Light background, slow movement."
+    },
+    "dashboard_pages": {
+      "approach": "Use Shadcn primitives but customize the spacing and borders to match the design rules.",
+      "navigation": "Sidebar for desktop, sticky bottom or hamburger for mobile. Highlight active states with the accent color (#D48C70) indicator.",
+      "tables": "Clean, flat tables with text-sm. Distinct hover states on rows (hover:bg-[#E8F0ED]/50).",
+      "charts": "Use Recharts. Style axes and tooltips cleanly. Use the defined status and primary colors."
+    },
+    "authentication": {
+      "approach": "Split screen layout. Left side: Abstract warm gradient image. Right side: Clean, centered login/register forms with Shadcn inputs."
+    },
+    "testing": {
+      "requirement": "All interactive elements (buttons, inputs, tabs, links) MUST have a data-testid attribute in kebab-case."
+    }
+  },
+  "media_assets": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1761639935488-9df8b2ae4481?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBob3NwaXRhbCUyMGludGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3NTg0ODg3MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Bright, modern hospital hall with reflections. Use for main landing page hero."
+      },
+      {
+        "category": "telemedicine_feature",
+        "url": "https://images.unsplash.com/photo-1758691461932-d0aa0ebf6b31?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwzfHxkb2N0b3IlMjB2aWRlbyUyMGNhbGwlMjBwYXRpZW50fGVufDB8fHx8MTc3NTg0ODg3MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Doctor consulting with patient via video call. Use for product feature sections."
+      },
+      {
+        "category": "patient_care_feature",
+        "url": "https://images.unsplash.com/photo-1758691462445-d03a94aa7656?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHw0fHxkb2N0b3IlMjBleGFtaW5pbmclMjBwYXRpZW50JTIwaG9zcGl0YWx8ZW58MHx8fHwxNzc1ODQ4ODc5fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Doctor examining patient. Use for About page or Nurse dashboard context."
+      },
+      {
+        "category": "auth_background",
+        "url": "https://images.unsplash.com/photo-1760105900163-97964e25c252?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHdhcm0lMjBncmFkaWVudCUyMHRleHR1cmV8ZW58MHx8fHwxNzc1ODQ4ODc5fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark green fading to light orange abstract gradient. Use for the left side of the authentication split screen."
+      },
+      {
+        "category": "modern_architecture",
+        "url": "https://images.pexels.com/photos/29329917/pexels-photo-29329917.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Interior view featuring a staircase in a modern hospital. Use for blog/insights header."
+      }
+    ],
+    "icons": {
+      "library": "lucide-react",
+      "instruction": "Use Lucide React icons for all standard UI icons. Use lucide icons combined with typography to act as mock logos for hospitals or partners (e.g. <HeartPulse className='text-primary' /> 'Saint Jude Medical'). Do not use placeholder logo URLs."
+    }
+  },
+  "library_recommendations": {
+    "motion": "framer-motion",
+    "scrolling": "lenis (smooth scrolling for marketing pages)",
+    "charts": "recharts",
+    "icons": "lucide-react",
+    "ui_components": "shadcn/ui (radix-ui under the hood)",
+    "toast": "sonner"
+  }
+}
