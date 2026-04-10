@@ -642,7 +642,7 @@ async def create_patient(patient: PatientCreate, user: dict = Depends(require_ro
     patient_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     patient_doc["created_by"] = user["id"]
     
-    await db.patients.insert_one(patient_doc)
+    await db.patients.insert_one({**patient_doc})
     return {"patient": patient_doc}
 
 @api_router.get("/patients")
@@ -710,7 +710,7 @@ async def create_appointment(appointment: AppointmentCreate, user: dict = Depend
     appt_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     appt_doc["created_by"] = user["id"]
     
-    await db.appointments.insert_one(appt_doc)
+    await db.appointments.insert_one({**appt_doc})
     return {"appointment": appt_doc}
 
 @api_router.get("/appointments")
@@ -840,7 +840,7 @@ async def create_prescription(prescription: PrescriptionCreate, user: dict = Dep
     presc_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     presc_doc["status"] = "active"
     
-    await db.prescriptions.insert_one(presc_doc)
+    await db.prescriptions.insert_one({**presc_doc})
     return {"prescription": presc_doc}
 
 @api_router.get("/prescriptions")
@@ -878,7 +878,7 @@ async def create_lab_test(lab_test: LabTestCreate, user: dict = Depends(require_
     test_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     test_doc["status"] = "pending"
     
-    await db.lab_tests.insert_one(test_doc)
+    await db.lab_tests.insert_one({**test_doc})
     return {"lab_test": test_doc}
 
 @api_router.get("/lab-tests")
@@ -931,7 +931,7 @@ async def record_vitals(vital: VitalCreate, user: dict = Depends(require_role("d
     vital_doc["recorded_by_name"] = user.get("name")
     vital_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     
-    await db.vitals.insert_one(vital_doc)
+    await db.vitals.insert_one({**vital_doc})
     return {"vital": vital_doc}
 
 @api_router.get("/vitals")
@@ -961,7 +961,7 @@ async def create_bill(billing: BillingCreate, user: dict = Depends(require_role(
     bill_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     bill_doc["created_by"] = user["id"]
     
-    await db.billing.insert_one(bill_doc)
+    await db.billing.insert_one({**bill_doc})
     return {"bill": bill_doc}
 
 @api_router.get("/billing")
@@ -1006,7 +1006,7 @@ async def create_folder(folder: FolderCreate, user: dict = Depends(get_current_u
     folder_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     folder_doc["created_by"] = user["id"]
     
-    await db.folders.insert_one(folder_doc)
+    await db.folders.insert_one({**folder_doc})
     return {"folder": folder_doc}
 
 @api_router.get("/folders")
@@ -1054,7 +1054,7 @@ async def upload_document(
         }]
     }
     
-    await db.documents.insert_one(doc)
+    await db.documents.insert_one({**doc})
     return {"document": doc}
 
 @api_router.get("/documents")
@@ -1167,7 +1167,7 @@ async def create_blog_post(post: BlogPostCreate, user: dict = Depends(require_ro
     post_doc["published"] = True
     post_doc["views"] = 0
     
-    await db.blog_posts.insert_one(post_doc)
+    await db.blog_posts.insert_one({**post_doc})
     return {"post": post_doc}
 
 @api_router.get("/blog/posts")
@@ -1217,7 +1217,7 @@ async def submit_contact(message: ContactMessage):
     msg_doc["created_at"] = datetime.now(timezone.utc).isoformat()
     msg_doc["status"] = "new"
     
-    await db.contact_messages.insert_one(msg_doc)
+    await db.contact_messages.insert_one({**msg_doc})
     return {"message": "Message sent successfully", "id": msg_doc["id"]}
 
 @api_router.get("/contact/messages")
