@@ -53,23 +53,17 @@ const DashboardLayout = ({ children, role }) => {
     if (role === 'doctor') {
       return [
         { name: 'Overview', icon: LayoutDashboard, href: basePath },
-        { name: 'Patients', icon: Users, href: `${basePath}/patients` },
-        { name: 'Appointments', icon: Calendar, href: `${basePath}/appointments` },
-        { name: 'Telemedicine', icon: Video, href: `${basePath}/telemedicine` },
-        { name: 'Prescriptions', icon: ClipboardList, href: `${basePath}/prescriptions` },
-        { name: 'Lab Tests', icon: FlaskConical, href: `${basePath}/lab-tests` },
-        { name: 'Availability', icon: Settings, href: `${basePath}/availability` },
+        { name: 'Patient Queue', icon: Users, href: `${basePath}/queue` },
+        { name: 'Records', icon: ClipboardList, href: `${basePath}/records` },
       ];
     }
     
     if (role === 'nurse') {
       return [
         { name: 'Overview', icon: LayoutDashboard, href: basePath },
-        { name: 'Patients', icon: Users, href: `${basePath}/patients` },
-        { name: 'Vitals', icon: Activity, href: `${basePath}/vitals` },
-        { name: 'Patient Flow', icon: Stethoscope, href: `${basePath}/patient-flow` },
-        { name: 'Appointments', icon: Calendar, href: `${basePath}/appointments` },
-        { name: 'Lab Results', icon: FlaskConical, href: `${basePath}/lab-results` },
+        { name: 'Patient Intake', icon: Activity, href: `${basePath}/intake` },
+        { name: 'Patient Folders', icon: FolderOpen, href: `${basePath}/folders` },
+        { name: 'Queue Board', icon: ClipboardList, href: `${basePath}/queue` },
       ];
     }
     

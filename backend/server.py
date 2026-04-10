@@ -277,6 +277,46 @@ class BlogPostCreate(BaseModel):
     cover_image: Optional[str] = None
     tags: Optional[List[str]] = []
 
+# ==================== QUEUE & CONSULTATION MODELS ====================
+
+class QueueEntryCreate(BaseModel):
+    patient_id: str
+    patient_name: str
+    chief_complaint: str
+    priority: str = "normal"
+    vitals: Optional[Dict[str, Any]] = None
+    allergies: Optional[List[str]] = []
+    medical_history: Optional[List[str]] = []
+    current_medications: Optional[List[str]] = []
+    notes: Optional[str] = None
+
+class QueueEntryUpdate(BaseModel):
+    status: Optional[str] = None
+    assigned_doctor_id: Optional[str] = None
+    assigned_doctor_name: Optional[str] = None
+    vitals: Optional[Dict[str, Any]] = None
+    priority: Optional[str] = None
+    notes: Optional[str] = None
+    chief_complaint: Optional[str] = None
+    allergies: Optional[List[str]] = None
+    medical_history: Optional[List[str]] = None
+    current_medications: Optional[List[str]] = None
+
+class ConsultationCreate(BaseModel):
+    queue_entry_id: str
+    patient_id: str
+    patient_name: str
+
+class ConsultationUpdate(BaseModel):
+    symptoms: Optional[str] = None
+    clinical_notes: Optional[str] = None
+    findings: Optional[str] = None
+    diagnosis: Optional[str] = None
+    treatment_plan: Optional[str] = None
+    prescription: Optional[List[Dict[str, Any]]] = None
+    summary: Optional[str] = None
+    status: Optional[str] = None
+
 # ==================== AUTH ENDPOINTS ====================
 
 @api_router.post("/auth/register")
@@ -1275,6 +1315,203 @@ async def get_appointments_analytics(user: dict = Depends(require_role("admin", 
     
     return {"data": data}
 
+# ==================== QUEUE MANAGEMENT ====================
+
+@api_router.post("/queue")
+async def create_queue_entry(entry: QueueEntryCreate, user: dict = Depends(require_role("nurse", "admin"))):
+    entry_doc = entry.model_dump()
+    entry_doc["id"] = str(uuid.uuid4())
+    entry_doc["status"] = "intake"
+    entry_doc["intake_nurse_id"] = user["id"]
+    entry_doc["intake_nurse_name"] = user.get("name")
+    entry_doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    entry_doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    await db.queue_entries.insert_one({**entry_doc})
+    return {"queue_entry": entry_doc}
+
+@api_router.get("/queue")
+async def list_queue_entries(
+    status: Optional[str] = None,
+    doctor_id: Optional[str] = None,
+    priority: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 50,
+    user: dict = Depends(get_current_user)
+):
+    query = {}
+    if status:
+        query["status"] = status
+    if doctor_id:
+        query["assigned_doctor_id"] = doctor_id
+    if priority:
+        query["priority"] = priority
+    if user["role"] == "doctor":
+        query["assigned_doctor_id"] = user["id"]
+        query["status"] = {"$nin": ["completed"]} if not status else status
+
+    cursor = db.queue_entries.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
+    entries = await cursor.to_list(limit)
+    total = await db.queue_entries.count_documents(query)
+
+    return {"queue_entries": entries, "total": total}
+
+@api_router.get("/queue/stats")
+async def get_queue_stats(user: dict = Depends(get_current_user)):
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    stats = {
+        "intake": await db.queue_entries.count_documents({"status": "intake"}),
+        "assigned": await db.queue_entries.count_documents({"status": "assigned"}),
+        "in_consultation": await db.queue_entries.count_documents({"status": "in_consultation"}),
+        "completed_today": await db.queue_entries.count_documents({"status": "completed", "completed_at": {"$regex": f"^{today}"}}),
+        "total_active": await db.queue_entries.count_documents({"status": {"$nin": ["completed"]}}),
+    }
+    if user["role"] == "doctor":
+        stats["my_queue"] = await db.queue_entries.count_documents({"assigned_doctor_id": user["id"], "status": "assigned"})
+        stats["my_in_consultation"] = await db.queue_entries.count_documents({"assigned_doctor_id": user["id"], "status": "in_consultation"})
+    return stats
+
+@api_router.get("/queue/{entry_id}")
+async def get_queue_entry(entry_id: str, user: dict = Depends(get_current_user)):
+    entry = await db.queue_entries.find_one({"id": entry_id}, {"_id": 0})
+    if not entry:
+        raise HTTPException(status_code=404, detail="Queue entry not found")
+    return entry
+
+@api_router.put("/queue/{entry_id}")
+async def update_queue_entry(entry_id: str, update: QueueEntryUpdate, user: dict = Depends(get_current_user)):
+    update_doc = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    if "status" in update_doc:
+        if update_doc["status"] == "assigned":
+            update_doc["assigned_at"] = datetime.now(timezone.utc).isoformat()
+        elif update_doc["status"] == "in_consultation":
+            update_doc["consultation_started_at"] = datetime.now(timezone.utc).isoformat()
+        elif update_doc["status"] == "completed":
+            update_doc["completed_at"] = datetime.now(timezone.utc).isoformat()
+
+    if user["role"] == "nurse" and update_doc.get("status") in ("in_consultation", "completed"):
+        raise HTTPException(status_code=403, detail="Nurses cannot set this status")
+
+    result = await db.queue_entries.update_one({"id": entry_id}, {"$set": update_doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Queue entry not found")
+
+    updated = await db.queue_entries.find_one({"id": entry_id}, {"_id": 0})
+    return {"queue_entry": updated}
+
+@api_router.delete("/queue/{entry_id}")
+async def delete_queue_entry(entry_id: str, user: dict = Depends(require_role("nurse", "admin"))):
+    result = await db.queue_entries.delete_one({"id": entry_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Queue entry not found")
+    return {"message": "Queue entry removed"}
+
+# ==================== CONSULTATIONS ====================
+
+@api_router.post("/consultations")
+async def create_consultation(consultation: ConsultationCreate, user: dict = Depends(require_role("doctor"))):
+    cons_doc = consultation.model_dump()
+    cons_doc["id"] = str(uuid.uuid4())
+    cons_doc["doctor_id"] = user["id"]
+    cons_doc["doctor_name"] = user.get("name")
+    cons_doc["status"] = "in_progress"
+    cons_doc["symptoms"] = ""
+    cons_doc["clinical_notes"] = ""
+    cons_doc["findings"] = ""
+    cons_doc["diagnosis"] = ""
+    cons_doc["treatment_plan"] = ""
+    cons_doc["prescription"] = []
+    cons_doc["summary"] = ""
+    cons_doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    cons_doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    await db.queue_entries.update_one(
+        {"id": consultation.queue_entry_id},
+        {"$set": {"status": "in_consultation", "consultation_started_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+
+    await db.consultations.insert_one({**cons_doc})
+    return {"consultation": cons_doc}
+
+@api_router.get("/consultations")
+async def list_consultations(
+    patient_id: Optional[str] = None,
+    doctor_id: Optional[str] = None,
+    status: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 50,
+    user: dict = Depends(get_current_user)
+):
+    query = {}
+    if patient_id:
+        query["patient_id"] = patient_id
+    if doctor_id:
+        query["doctor_id"] = doctor_id
+    if status:
+        query["status"] = status
+    if user["role"] == "doctor":
+        query["doctor_id"] = user["id"]
+
+    cursor = db.consultations.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
+    consultations = await cursor.to_list(limit)
+    total = await db.consultations.count_documents(query)
+
+    return {"consultations": consultations, "total": total}
+
+@api_router.get("/consultations/{consultation_id}")
+async def get_consultation(consultation_id: str, user: dict = Depends(get_current_user)):
+    cons = await db.consultations.find_one({"id": consultation_id}, {"_id": 0})
+    if not cons:
+        raise HTTPException(status_code=404, detail="Consultation not found")
+    return cons
+
+@api_router.put("/consultations/{consultation_id}")
+async def update_consultation(consultation_id: str, update: ConsultationUpdate, user: dict = Depends(get_current_user)):
+    if user["role"] == "nurse":
+        raise HTTPException(status_code=403, detail="Nurses cannot modify consultations")
+
+    update_doc = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    if update_doc.get("status") == "completed":
+        update_doc["completed_at"] = datetime.now(timezone.utc).isoformat()
+        cons = await db.consultations.find_one({"id": consultation_id})
+        if cons:
+            await db.queue_entries.update_one(
+                {"id": cons.get("queue_entry_id")},
+                {"$set": {"status": "completed", "completed_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+
+    result = await db.consultations.update_one({"id": consultation_id}, {"$set": update_doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Consultation not found")
+
+    updated = await db.consultations.find_one({"id": consultation_id}, {"_id": 0})
+    return {"consultation": updated}
+
+# ==================== PATIENT FOLDER ====================
+
+@api_router.get("/patients/{patient_id}/folder")
+async def get_patient_folder(patient_id: str, user: dict = Depends(get_current_user)):
+    patient = await db.patients.find_one({"id": patient_id}, {"_id": 0})
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+
+    vitals = await db.vitals.find({"patient_id": patient_id}, {"_id": 0}).sort("created_at", -1).to_list(50)
+    consultations = await db.consultations.find({"patient_id": patient_id}, {"_id": 0}).sort("created_at", -1).to_list(50)
+    documents = await db.documents.find({"linked_patient_id": patient_id, "is_deleted": False}, {"_id": 0}).to_list(50)
+    queue_history = await db.queue_entries.find({"patient_id": patient_id}, {"_id": 0}).sort("created_at", -1).to_list(50)
+
+    return {
+        "patient": patient,
+        "vitals": vitals,
+        "consultations": consultations,
+        "documents": documents,
+        "queue_history": queue_history
+    }
+
 # ==================== HEALTH CHECK ====================
 
 @api_router.get("/")
@@ -1301,6 +1538,11 @@ async def startup_event():
     await db.appointments.create_index("id", unique=True)
     await db.login_attempts.create_index("identifier")
     await db.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
+    await db.queue_entries.create_index("id", unique=True)
+    await db.queue_entries.create_index("status")
+    await db.queue_entries.create_index("assigned_doctor_id")
+    await db.consultations.create_index("id", unique=True)
+    await db.consultations.create_index("patient_id")
     
     # Seed admin
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@lumina.com")
@@ -1380,7 +1622,7 @@ async def seed_demo_data():
     nurse_email = "nurse@lumina.com"
     existing_nurse = await db.users.find_one({"email": nurse_email})
     if not existing_nurse:
-        await db.users.insert_one({
+        result_nurse = await db.users.insert_one({
             "email": nurse_email,
             "password_hash": hash_password("Nurse@123"),
             "name": "Emily Johnson",
@@ -1391,7 +1633,10 @@ async def seed_demo_data():
             "onboarding_completed": True,
             "created_at": datetime.now(timezone.utc).isoformat()
         })
+        nurse_id = str(result_nurse.inserted_id)
         logger.info(f"Demo nurse created: {nurse_email}")
+    else:
+        nurse_id = str(existing_nurse["_id"])
     
     # Seed demo patients
     patients = [
@@ -1423,6 +1668,94 @@ async def seed_demo_data():
         if not existing:
             appt["created_at"] = datetime.now(timezone.utc).isoformat()
             await db.appointments.insert_one(appt)
+
+    # Seed queue entries
+    now_iso = datetime.now(timezone.utc).isoformat()
+    queue_entries = [
+        {
+            "id": "queue-001",
+            "patient_id": "patient-001",
+            "patient_name": "John Williams",
+            "chief_complaint": "Persistent chest pain and shortness of breath for 3 days",
+            "priority": "urgent",
+            "status": "assigned",
+            "assigned_doctor_id": doctor_id,
+            "assigned_doctor_name": "Dr. Sarah Chen",
+            "intake_nurse_id": nurse_id,
+            "intake_nurse_name": "Emily Johnson",
+            "vitals": {"blood_pressure": "140/90", "heart_rate": 88, "temperature": 98.8, "weight": 82.5, "height": 175, "oxygen_saturation": 96, "respiratory_rate": 18},
+            "allergies": ["Penicillin", "Latex"],
+            "medical_history": ["Hypertension", "Type 2 Diabetes"],
+            "current_medications": ["Metformin 500mg", "Lisinopril 10mg"],
+            "notes": "Patient reports pain worsening with exertion",
+            "created_at": now_iso, "updated_at": now_iso, "assigned_at": now_iso
+        },
+        {
+            "id": "queue-002",
+            "patient_id": "patient-002",
+            "patient_name": "Maria Garcia",
+            "chief_complaint": "Recurring migraine with visual aura",
+            "priority": "normal",
+            "status": "assigned",
+            "assigned_doctor_id": doctor_id,
+            "assigned_doctor_name": "Dr. Sarah Chen",
+            "intake_nurse_id": nurse_id,
+            "intake_nurse_name": "Emily Johnson",
+            "vitals": {"blood_pressure": "118/76", "heart_rate": 72, "temperature": 98.4, "weight": 63.0, "height": 162, "oxygen_saturation": 99, "respiratory_rate": 16},
+            "allergies": ["Sulfa drugs"],
+            "medical_history": ["Migraine disorder"],
+            "current_medications": ["Sumatriptan 50mg PRN"],
+            "notes": "Episodes occurring 3-4 times per week",
+            "created_at": now_iso, "updated_at": now_iso, "assigned_at": now_iso
+        },
+        {
+            "id": "queue-003",
+            "patient_id": "patient-003",
+            "patient_name": "David Lee",
+            "chief_complaint": "Follow-up for post-surgical wound check",
+            "priority": "normal",
+            "status": "intake",
+            "intake_nurse_id": nurse_id,
+            "intake_nurse_name": "Emily Johnson",
+            "vitals": {"blood_pressure": "122/78", "heart_rate": 68, "temperature": 98.2, "weight": 78.0, "height": 180, "oxygen_saturation": 98, "respiratory_rate": 15},
+            "allergies": [],
+            "medical_history": ["Appendectomy (2025)"],
+            "current_medications": ["Ibuprofen 400mg PRN"],
+            "notes": "Surgical wound healing well, no signs of infection",
+            "created_at": now_iso, "updated_at": now_iso
+        },
+    ]
+
+    for qe in queue_entries:
+        existing = await db.queue_entries.find_one({"id": qe["id"]})
+        if not existing:
+            await db.queue_entries.insert_one(qe)
+
+    # Seed a completed consultation
+    existing_cons = await db.consultations.find_one({"id": "cons-001"})
+    if not existing_cons:
+        await db.consultations.insert_one({
+            "id": "cons-001",
+            "queue_entry_id": "queue-prev-001",
+            "patient_id": "patient-001",
+            "patient_name": "John Williams",
+            "doctor_id": doctor_id,
+            "doctor_name": "Dr. Sarah Chen",
+            "status": "completed",
+            "symptoms": "Patient presented with elevated blood pressure readings over 2 weeks. Reports occasional headaches and dizziness.",
+            "clinical_notes": "BP consistently above 140/90 across multiple readings. No signs of end-organ damage.",
+            "findings": "Stage 1 hypertension confirmed. Fundoscopic exam normal. No peripheral edema.",
+            "diagnosis": "Essential Hypertension (I10)",
+            "treatment_plan": "Initiate lifestyle modifications. Start ACE inhibitor therapy. Follow-up in 4 weeks.",
+            "prescription": [
+                {"name": "Lisinopril", "dosage": "10mg", "frequency": "Once daily", "duration": "30 days", "instructions": "Take in the morning with water"},
+                {"name": "Hydrochlorothiazide", "dosage": "12.5mg", "frequency": "Once daily", "duration": "30 days", "instructions": "Take with food"}
+            ],
+            "summary": "New diagnosis of essential hypertension. Started on ACE inhibitor plus low-dose diuretic. Advised DASH diet and regular exercise. Return in 4 weeks for BP check.",
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=3)).isoformat(),
+            "updated_at": (datetime.now(timezone.utc) - timedelta(days=3)).isoformat(),
+            "completed_at": (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+        })
     
     # Seed blog posts
     posts = [
