@@ -1,123 +1,108 @@
 {
-  "project_name": "Lumina OS",
-  "domain": "Healthcare SaaS & HRMS",
   "theme": "light",
   "archetype": "1 (Organic & Earthy)",
-  "emotional_tone": "Trustworthy, Calm, Precise, Professional, Grounded",
-  "design_rules": {
-    "colors": {
-      "primary": "#2D5A4C",
-      "primary_hover": "#22453A",
-      "primary_foreground": "#FFFFFF",
-      "secondary": "#E8F0ED",
-      "secondary_foreground": "#1A211E",
-      "accent": "#D48C70",
-      "accent_foreground": "#FFFFFF",
-      "background": "#FAFAF8",
-      "surface": "#FFFFFF",
-      "surface_hover": "#F4F7F6",
-      "border": "#E5E5E0",
-      "text_main": "#1A211E",
-      "text_muted": "#687671",
-      "status": {
-        "success": "#3A7D64",
-        "warning": "#D48C70",
-        "danger": "#B84A4A",
-        "info": "#4A7A8C"
-      }
-    },
-    "typography": {
-      "fonts": {
-        "heading": "Cabinet Grotesk, sans-serif",
-        "body": "Manrope, sans-serif",
-        "mono": "JetBrains Mono, monospace"
-      },
-      "rules": {
-        "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-medium text-[#1A211E]",
-        "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-medium text-[#1A211E]",
-        "h3": "text-xl sm:text-2xl tracking-tight font-medium text-[#1A211E]",
-        "body_large": "text-lg leading-relaxed text-[#687671]",
-        "body": "text-base leading-relaxed text-[#687671]",
-        "small_label": "text-xs tracking-[0.2em] uppercase font-bold text-[#687671]"
-      }
-    },
-    "spacing_and_layout": {
-      "generous_padding": "Use p-8 or p-12 for major section containers, not standard p-4.",
-      "card_padding": "p-6 or p-8 inside cards with borders to prevent text collision.",
-      "bento_grid": "For Marketing: Use asymmetric grid-cols-1 md:grid-cols-12 with gap-8. Mix col-span-4, col-span-8, and row-span-2 items.",
-      "dashboard_grid": "For Dashboards: Use dense grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6. Stretch items using h-full.",
-      "border_radius": "rounded-2xl for major cards/sections, rounded-xl for buttons and small inputs."
-    },
-    "surfaces_and_effects": {
-      "marketing_header": "Use Glassmorphism: backdrop-blur-xl bg-[#FAFAF8]/80 with border-b border-[#E5E5E0]/50.",
-      "dashboard_cards": "Use Tactile Neumorphism: bg-white with shadow-[0_4px_24px_rgba(26,33,30,0.04)] and a sharp 1px border-[#E5E5E0].",
-      "buttons": "Primary: Solid #2D5A4C with hover:-translate-y-0.5 transition-transform duration-200. Secondary: bg-[#E8F0ED] text-[#2D5A4C] hover:bg-[#DCE7E2].",
-      "overlays": "Hero image overlays max bg-black/40. No heavy blankets."
-    },
-    "animation": {
-      "hover": "transition-all duration-300 ease-out",
-      "page_transition": "framer-motion initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}",
-      "stagger_children": "framer-motion list animations with staggerChildren: 0.1"
+  "emotional_tone": "Calm, professional, trustworthy, and organized. It avoids the cold 'clinical' feel of traditional medical software by using warm neutrals and soft earth tones to reduce cognitive load during long shifts.",
+  "colors": {
+    "background": "#FAFAF8",
+    "surface": "#FFFFFF",
+    "primary": "#5B7B7A",
+    "primary_hover": "#4A6665",
+    "secondary": "#E5E1D8",
+    "accent_warning": "#C26D5C",
+    "accent_success": "#6B8E6B",
+    "accent_info": "#608090",
+    "text_primary": "#2C2C2A",
+    "text_secondary": "#595956",
+    "border": "#E5E4E0",
+    "tailwind_classes": {
+      "bg_main": "bg-stone-50",
+      "bg_surface": "bg-white",
+      "text_main": "text-stone-900",
+      "text_muted": "text-stone-500",
+      "border_color": "border-stone-200",
+      "primary": "bg-teal-700 text-white hover:bg-teal-800",
+      "badge_warning": "bg-orange-100 text-orange-800 border-orange-200",
+      "badge_success": "bg-emerald-100 text-emerald-800 border-emerald-200",
+      "badge_info": "bg-sky-100 text-sky-800 border-sky-200"
     }
   },
-  "component_instructions": {
-    "marketing_pages": {
-      "approach": "Build custom HTML/Tailwind structures. Do not rely heavily on Shadcn Card components for creative layouts.",
-      "hero_section": "Asymmetric split layout. Large Cabinet Grotesk typography. Clear CTA. Image on the right with organic rounded corners.",
-      "marquee": "Use react-fast-marquee for an 'Editorial Ribbon' of trusted hospital logos (using text/icons). Light background, slow movement."
+  "typography": {
+    "fonts": {
+      "heading": "Manrope, sans-serif",
+      "body": "IBM Plex Sans, sans-serif"
     },
-    "dashboard_pages": {
-      "approach": "Use Shadcn primitives but customize the spacing and borders to match the design rules.",
-      "navigation": "Sidebar for desktop, sticky bottom or hamburger for mobile. Highlight active states with the accent color (#D48C70) indicator.",
-      "tables": "Clean, flat tables with text-sm. Distinct hover states on rows (hover:bg-[#E8F0ED]/50).",
-      "charts": "Use Recharts. Style axes and tooltips cleanly. Use the defined status and primary colors."
-    },
-    "authentication": {
-      "approach": "Split screen layout. Left side: Abstract warm gradient image. Right side: Clean, centered login/register forms with Shadcn inputs."
-    },
-    "testing": {
-      "requirement": "All interactive elements (buttons, inputs, tabs, links) MUST have a data-testid attribute in kebab-case."
+    "hierarchy": {
+      "h1": "text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900",
+      "h2": "text-xl sm:text-2xl font-medium tracking-tight text-stone-900",
+      "h3": "text-lg font-medium text-stone-800",
+      "h4": "text-base font-medium text-stone-800",
+      "body": "text-sm text-stone-600 leading-relaxed",
+      "label": "text-xs font-semibold tracking-wide uppercase text-stone-500",
+      "metric": "text-3xl sm:text-4xl font-light tracking-tighter text-stone-900"
     }
   },
-  "media_assets": {
-    "images": [
-      {
-        "category": "hero_background",
-        "url": "https://images.unsplash.com/photo-1761639935488-9df8b2ae4481?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBob3NwaXRhbCUyMGludGVyaW9yJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3NTg0ODg3MHww&ixlib=rb-4.1.0&q=85",
-        "description": "Bright, modern hospital hall with reflections. Use for main landing page hero."
-      },
-      {
-        "category": "telemedicine_feature",
-        "url": "https://images.unsplash.com/photo-1758691461932-d0aa0ebf6b31?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwzfHxkb2N0b3IlMjB2aWRlbyUyMGNhbGwlMjBwYXRpZW50fGVufDB8fHx8MTc3NTg0ODg3MHww&ixlib=rb-4.1.0&q=85",
-        "description": "Doctor consulting with patient via video call. Use for product feature sections."
-      },
-      {
-        "category": "patient_care_feature",
-        "url": "https://images.unsplash.com/photo-1758691462445-d03a94aa7656?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHw0fHxkb2N0b3IlMjBleGFtaW5pbmclMjBwYXRpZW50JTIwaG9zcGl0YWx8ZW58MHx8fHwxNzc1ODQ4ODc5fDA&ixlib=rb-4.1.0&q=85",
-        "description": "Doctor examining patient. Use for About page or Nurse dashboard context."
-      },
-      {
-        "category": "auth_background",
-        "url": "https://images.unsplash.com/photo-1760105900163-97964e25c252?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHdhcm0lMjBncmFkaWVudCUyMHRleHR1cmV8ZW58MHx8fHwxNzc1ODQ4ODc5fDA&ixlib=rb-4.1.0&q=85",
-        "description": "Dark green fading to light orange abstract gradient. Use for the left side of the authentication split screen."
-      },
-      {
-        "category": "modern_architecture",
-        "url": "https://images.pexels.com/photos/29329917/pexels-photo-29329917.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "description": "Interior view featuring a staircase in a modern hospital. Use for blog/insights header."
-      }
-    ],
+  "layout_and_spacing": {
+    "general": "Dense, highly functional layout. Use the 'Control Room' grid approach. Every pixel must be utilized. Data should be scannable.",
+    "sidebar": "Fixed left sidebar, collapsible, w-64, with subtle right border. Clean active states with Sage Green tint.",
+    "main_content": "Padding p-6 or p-8. Max-width constraints not needed for full dashboard, but keep forms contained.",
+    "cards": "Cardless or flat cards: bg-white, border border-stone-200, rounded-md (max 8px radius). NO drop shadows. Dense internal padding (p-4 or p-6).",
+    "grids": "Use grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-4 or gap-6 for dashboards. Subgrid for inner alignments.",
+    "forms": "Left-aligned labels. Use Shadcn Inputs and Selects. Subtle focus rings (focus:ring-2 focus:ring-teal-700/20 focus:border-teal-700)."
+  },
+  "motion_and_interactions": {
+    "hover": "Subtle background color shifts on rows and buttons. No heavy translations.",
+    "transitions": "transition-colors duration-200 ease-in-out for buttons and links.",
+    "loading": "Skeleton loaders using animate-pulse in stone-200.",
+    "focus": "Clear focus rings for accessibility on all interactive elements. focus-visible:ring-2 focus-visible:ring-teal-600"
+  },
+  "components": {
+    "buttons": "Flat, sharp or slightly rounded (rounded-md). Primary buttons use teal-700. Secondary buttons use stone-100 text-stone-900 hover:bg-stone-200. NO SHADOWS.",
+    "badges": "Small, rounded-full or rounded-sm, px-2 py-0.5 text-xs font-medium border. Color reflects status (e.g., triage level).",
+    "tables": "Dense rows. text-sm. Border-b on rows, no vertical borders. hover:bg-stone-50. Align numbers to right, text to left.",
+    "tabs": "Underline style preferred over pill style. border-b-2 border-transparent hover:border-stone-300 data-[state=active]:border-teal-700 data-[state=active]:text-teal-900.",
+    "video_consultation": "Black background for the video feed container to provide contrast. Overlaid controls with backdrop-blur and white/20 borders."
+  },
+  "media": {
     "icons": {
-      "library": "lucide-react",
-      "instruction": "Use Lucide React icons for all standard UI icons. Use lucide icons combined with typography to act as mock logos for hospitals or partners (e.g. <HeartPulse className='text-primary' /> 'Saint Jude Medical'). Do not use placeholder logo URLs."
+      "library": "@phosphor-icons/react",
+      "style": "duotone or regular, 20px size for standard, 16px for dense UI.",
+      "installation": "yarn add @phosphor-icons/react"
+    },
+    "images": {
+      "nurse_avatar": {
+        "url": "https://images.unsplash.com/photo-1691178466856-a0842c4df1c2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHxudXJzZSUyMHBvcnRyYWl0fGVufDB8fHx8MTc3NTg1MTg2OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Nurse profile avatar for the sidebar and top navigation."
+      },
+      "doctor_avatar": {
+        "url": "https://images.unsplash.com/photo-1612531385446-f7e6d131e1d0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwyfHxkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzU4NTE4Njl8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Doctor profile avatar for the sidebar and consultation view."
+      },
+      "patient_avatar_1": {
+        "url": "https://images.unsplash.com/photo-1669413453894-db3901ffdbc1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwxfHxudXJzZSUyMHBhdGllbnQlMjBob3NwaXRhbHxlbnwwfHx8fDE3NzU4NTE4NTd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Patient avatar or empty state illustration."
+      },
+      "consultation_video_placeholder": {
+        "url": "https://images.pexels.com/photos/7659861/pexels-photo-7659861.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Placeholder image for the video consultation room when video is off."
+      },
+      "auth_background": {
+        "url": "https://images.unsplash.com/photo-1743046813915-94cf6d5e6942?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHxjYWxtJTIwYWJzdHJhY3QlMjBtZWRpY2FsJTIwYmFja2dyb3VuZCUyMHNvZnR8ZW58MHx8fHwxNzc1ODUxODY5fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Calm abstract lines for login/auth screen background."
+      }
     }
   },
-  "library_recommendations": {
-    "motion": "framer-motion",
-    "scrolling": "lenis (smooth scrolling for marketing pages)",
-    "charts": "recharts",
-    "icons": "lucide-react",
-    "ui_components": "shadcn/ui (radix-ui under the hood)",
-    "toast": "sonner"
-  }
+  "accessibility_and_testing": {
+    "contrast": "Ensure APCA contrast ratio requirements are met. Text on primary buttons must be white.",
+    "testing": "All interactive elements (buttons, links, form inputs) MUST include data-testid attributes (e.g., data-testid='start-consultation-btn').",
+    "reduced_motion": "Respect prefers-reduced-motion media query by disabling transitions."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup standard React + Vite + Tailwind project. Use the provided colors in tailwind.config.js.",
+    "2. Implement Manrope (headings) and IBM Plex Sans (body) via Google Fonts in index.html.",
+    "3. Build a central Layout component with a collapsible left sidebar and top header. Role-switch toggle (Nurse/Doctor) can be mocked in the header.",
+    "4. Nurse Workflow: Create 'Patient Intake' form (vital signs, medical background, file upload via mocked dropzone), 'Patient Folders' grid/table, and 'Doctor Assignment' queue.",
+    "5. Doctor Workflow: Create 'Patient Queue' (list of assigned patients), and the core 'Consultation Room' with a mocked video feed area, patient vitals side-panel, and a multi-step structured form for Symptoms, Clinical Notes, Diagnosis, and Prescription.",
+    "6. Do not use generic Shadcn Cards everywhere. Build flat, 1px bordered containers. Keep data density high for medical professionals.",
+    "7. Mock data extensively to show realistic heart rates (e.g., 72 bpm), blood pressure (120/80), allergies, and medical history. Use the provided image URLs for patient avatars and video placeholders."
+  ]
 }
